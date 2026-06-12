@@ -1,3 +1,4 @@
+import json
 import os
 os.environ.setdefault("HF_HUB_OFFLINE", "1")       # 模型已缓存，离线加载，不再联网核对
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
@@ -30,6 +31,16 @@ def search_papers(query: str, k: int = 5) -> str:
             f"    摘要：{p['abstract'][:300]}...\n"
             f"    链接：{p['url']}"
         )
+    return "\n\n".join(blocks)
+
+def overview_themes() -> str:
+    """返回所有研究主题群的摘要，用于回答'整体在研究哪些方向'这类全局问题。"""
+    with open("data/communities.json", encoding="utf-8") as f:
+        comms = json.load(f)
+    blocks = []
+    for c in comms:
+        kw = "、".join(c["entities"][:8])
+        blocks.append(f"【主题 {c['cid']}】关键词：{kw}\n{c['summary']}")
     return "\n\n".join(blocks)
 
 
