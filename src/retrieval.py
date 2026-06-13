@@ -1,5 +1,6 @@
 import json
 import os
+import atexit
 os.environ.setdefault("HF_HUB_OFFLINE", "1")       # 模型已缓存，离线加载，不再联网核对
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
@@ -13,6 +14,7 @@ MODEL_NAME = "BAAI/bge-m3"
 # 模型和 Qdrant 连接只初始化一次（加载模型较慢，避免每次查询都重载）
 _model = SentenceTransformer(MODEL_NAME)
 _client = QdrantClient(path="data/qdrant")
+atexit.register(_client.close)   # ← 把 qclient 换成你那行实际的变量名
 
 
 def search_papers(query: str, k: int = 5) -> str:
