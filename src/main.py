@@ -1,3 +1,4 @@
+from tracing import trace
 from agent import client, run as single_agent
 from orchestrator import orchestrate
 from memory import recall, curate
@@ -34,7 +35,11 @@ def answer(question: str) -> str:
     result = orchestrate(q) if kind == "complex" else single_agent(q)
 
     # 答后：记住这一轮
-    curate(question, result)     # 自管理：判断要不要记 + 蒸馏 + 必要时整理
+    with trace(question, kind) as rec:
+        rec["memory_recalled"] = bool(past)
+        result = orchestrate(q) if kind == "complex" else single_agent(q)
+        rec["answer_len"] = len(result)
+        curate(question, result)
     return result
 
 
