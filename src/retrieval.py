@@ -45,6 +45,10 @@ def overview_themes() -> str:
         blocks.append(f"【主题 {c['cid']}】关键词：{kw}\n{c['summary']}")
     return "\n\n".join(blocks)
 
+def embed_texts(texts):
+    """复用 BGE-M3 给文本编码（已归一化，点积即余弦）。"""
+    return _model.encode(texts, normalize_embeddings=True)
+
 
 if __name__ == "__main__":
     print(search_papers("graph-based retrieval for multi-hop questions", k=3))
